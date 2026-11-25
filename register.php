@@ -5,12 +5,15 @@ $message = "";
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $name = mysqli_real_escape_string($conn, $_POST['name']);
     $email = mysqli_real_escape_string($conn, $_POST['email']);
-    $password = pashword_hash($_POST['password'], PASSWORD_DEFAULT);
+    $password = password_hash($_POST['password'], PASSWORD_DEFAULT);
     $role = 'user';
     $status = 'active';
 
     $result = mysqli_query($conn, "SELECT MAX(userID) as max_id FROM users");
     $row = mysqli_fetch_assoc($result);
+    $userID = $row['max_id'] + 1;
+
+    $check_email = mysqli_query($conn, "SELECT * FROM users WHERE email='$email'");
     if (mysqli_num_rows($check_email) > 0) {
         $message = "Email is already registered!";
     } else {
