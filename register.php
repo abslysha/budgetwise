@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($n === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) {
         $err = 'Enter a valid name and email.';
     } elseif ($role === null) {
-        $err = 'Use your UTeM email (@utem.student.edu.my or @utem.admin.edu.my).';
+        $err = 'Use your UTeM email (@student.utem.edu.my or @utem.edu.my).';
     } elseif (strlen($p) < 8) {
         $err = 'Password must be at least 8 characters.';
     } else {
