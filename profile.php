@@ -10,13 +10,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Update name / email
     if (isset($_POST['save'])) {
         $n  = trim($_POST['name']);
-        $em = trim($_POST['email']);
+        $em = strtolower(trim($_POST['email']));
 
         $d = $pdo->prepare("SELECT 1 FROM users WHERE email = ? AND userID <> ?");
         $d->execute([$em, $uid]);
 
-        if ($n === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) {
+            if ($n === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) {
             $msg = 'Invalid name or email.';
+        } elseif (roleFromEmail($em) !== $_SESSION['role']) {
+            $msg = 'Your email must stay on your account type domain.';
         } elseif ($d->fetch()) {
             $msg = 'Email already in use.';
         } else {

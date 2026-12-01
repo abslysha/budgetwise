@@ -1,12 +1,12 @@
 <?php
 include 'header.php';
-requireLogin(true);   // admins only
+requireLogin(true);   
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
     $a = $_POST['action'] ?? '';
 
-    // Activate / deactivate a user (not yourself)
+    // Activate / deactivate a user 
     if ($a === 'toggle' && $_POST['id'] !== $_SESSION['uid']) {
         $pdo->prepare("UPDATE users SET status = IF(status = 'active', 'inactive', 'active') WHERE userID = ?")
             ->execute([$_POST['id']]);

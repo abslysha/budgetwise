@@ -12,6 +12,14 @@ $pdo = new PDO(
     ]
 );
 
+function roleFromEmail($email)
+{
+    $email = strtolower(trim$email);
+    if (str_ends_with($email, '@utem.student.edu.my')) return 'user';
+    if (str_ends_with($email, '@utem.edu.my')) return 'admin';
+    return null;
+}
+
 // Escape output
 function e($s)
 {
@@ -46,7 +54,6 @@ function checkCsrf()
     }
 }
 
-// Access control
 function requireLogin($admin = false)
 {
     if (empty($_SESSION['uid'])) {
@@ -59,7 +66,6 @@ function requireLogin($admin = false)
     }
 }
 
-// Returns [year, month, 'YYYY-MM']
 function getMonth()
 {
     $m = $_GET['m'] ?? date('Y-m');

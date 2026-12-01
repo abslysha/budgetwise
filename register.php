@@ -6,11 +6,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
 
     $n  = trim($_POST['name']);
-    $em = trim($_POST['email']);
+    $em = strtolower(trim($_POST['email']));
     $p  = $_POST['password'];
+    $role = roleFromEmail($em);
 
     if ($n === '' || !filter_var($em, FILTER_VALIDATE_EMAIL)) {
         $err = 'Enter a valid name and email.';
+    } elseif ($role === null) {
+        $err = 'Use your UTeM email (@utem.student.edu.my or @utem.admin.edu.my).';
     } elseif (strlen($p) < 8) {
         $err = 'Password must be at least 8 characters.';
     } else {
@@ -20,9 +23,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($c->fetch()) {
             $err = 'Email already registered.';
         } else {
-            // role and status use the table defaults ('user', 'active')
-            $pdo->prepare("INSERT INTO users (userID, name, email, password) VALUES (?, ?, ?, ?)")
-                ->execute([newId('U'), $n, $em, password_hash($p, PASSWORD_DEFAULT)]);
+            $pdo->prepare("INSERT INTO users (userID, name, email, password, role) VALUES (?, ?, ?, ?, ?)")
+                ->execute([newId('U'), $n, $em, password_hash($p, PASSWORD_DEFAULT), $role]);
             header('Location: login.php');
             exit;
         }

@@ -5,7 +5,6 @@ $err = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
 
-    // users: userID, name, email, password, role, status
     $s = $pdo->prepare("SELECT * FROM users WHERE email = ?");
     $s->execute([trim($_POST['email'])]);
     $u = $s->fetch();

@@ -3,7 +3,7 @@ include 'header.php';
 
 $uid = $_SESSION['uid'];
 
-// Delete (own records only)
+// Delete record
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
     $pdo->prepare("DELETE FROM expenses WHERE expenseID = ? AND userID = ?")
