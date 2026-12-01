@@ -86,4 +86,5 @@ $cats = $pdo->query("SELECT * FROM categories ORDER BY category_name")->fetchAll
         <?php if (!$rows) echo "<tr><td colspan='5'>No records found.</td></tr>"; ?>
     </table>
 </div>
-<?php include 'footer.php'; ?>
+<?php include 'footer.php'; 
+?> 
