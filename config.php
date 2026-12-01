@@ -14,7 +14,7 @@ $pdo = new PDO(
 
 function roleFromEmail($email)
 {
-    $email = strtolower(trim$email);
+    $email = strtolower(trim($email));
     if (str_ends_with($email, '@utem.student.edu.my')) return 'user';
     if (str_ends_with($email, '@utem.edu.my')) return 'admin';
     return null;
