@@ -12,7 +12,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $v = filter_var($v, FILTER_VALIDATE_FLOAT);
         if ($v === false || $v < 0) continue;
 
-        // Does a budget row already exist for this user / category / month / year?
         $s = $pdo->prepare("
             SELECT budgetID FROM budgets
             WHERE userID = ? AND categoryID = ? AND budget_month = ? AND budget_year = ?
@@ -24,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("UPDATE budgets SET budget_limit = ? WHERE budgetID = ?")
                 ->execute([$v, $b]);
         } else {
-            // Only insert if the category really exists
+            
             $ex = $pdo->prepare("SELECT 1 FROM categories WHERE categoryID = ?");
             $ex->execute([$cid]);
             if ($ex->fetch()) {

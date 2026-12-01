@@ -7,7 +7,6 @@ $err = '';
 
 $cats = $pdo->query("SELECT * FROM categories ORDER BY category_name")->fetchAll();
 
-// Default values for a new expense
 $x = [
     'categoryID'   => '',
     'amount'       => '',
@@ -15,7 +14,6 @@ $x = [
     'description'  => '',
 ];
 
-// Editing: load the user's own expense
 if ($id) {
     $s = $pdo->prepare("SELECT * FROM expenses WHERE expenseID = ? AND userID = ?");
     $s->execute([$id, $uid]);
@@ -51,7 +49,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     }
 
-    // Validation failed: keep what the user typed
     $x = [
         'categoryID'   => $cat,
         'amount'       => $_POST['amount'],

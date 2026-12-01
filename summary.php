@@ -8,7 +8,6 @@ $cats   = categoryStats($pdo, $uid, $y, $mo);
 $budget = array_sum(array_column($cats, 'lim'));
 $spent  = monthSpent($pdo, $uid, $y, $mo);
 
-// Last 3 months (selected month and the 2 before it)
 $hist = [];
 for ($i = 2; $i >= 0; $i--) {
     $t = strtotime("$y-$mo-01 -$i month");

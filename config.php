@@ -20,25 +20,21 @@ function roleFromEmail($email)
     return null;
 }
 
-// Escape output
 function e($s)
 {
     return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 }
 
-// Generate an ID like U1a2b3c4d (max 9 chars, fits varchar(10))
 function newId($prefix)
 {
     return $prefix . bin2hex(random_bytes(4));
 }
 
-// Format money
 function rm($n)
 {
     return 'RM ' . number_format((float)$n, 2);
 }
 
-// CSRF
 function csrf()
 {
     if (empty($_SESSION['csrf'])) {
@@ -75,8 +71,6 @@ function getMonth()
     return [(int)substr($m, 0, 4), (int)substr($m, 5, 2), $m];
 }
 
-// Per-category limit and spent for one user and month
-// Uses: categories, budgets (budget_limit, budget_month, budget_year), expenses (amount, expense_date)
 function categoryStats($pdo, $uid, $y, $m)
 {
     $s = $pdo->prepare("
@@ -117,7 +111,6 @@ function monthSpent($pdo, $uid, $y, $m)
     return (float)$s->fetchColumn();
 }
 
-// Progress bar (green < 80%, amber >= 80%, red >= 100%)
 function bar($spent, $lim)
 {
     $p = $lim > 0 ? min(100, round($spent / $lim * 100)) : 0;
@@ -125,7 +118,6 @@ function bar($spent, $lim)
     return "<div class='bar'><i class='$c' style='width:$p%'></i></div>";
 }
 
-// Month selector
 function monthPicker($m)
 {
     return "<form method='get' class='inline'>"
