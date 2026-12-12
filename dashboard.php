@@ -22,8 +22,13 @@ $r = $pdo->prepare("
 $r->execute([$uid]);
 $recent = $r->fetchAll();
 ?>
-<h1>Hello, <?= e($_SESSION['name']) ?>! 👋</h1>
-<p class="sub">Your budget overview for <?= date('F Y') ?>.</p>
+<div class="banner">
+    <div>
+        <h1>Hello, <?= e($_SESSION['name']) ?>! 👋</h1>
+        <p><?= date('F Y') ?> · Let's keep your spending on track.</p>
+    </div>
+    <div class="banner-emoji">🌱</div>
+</div>
 
 <div class="cards">
     <div class="card">
@@ -49,15 +54,18 @@ $recent = $r->fetchAll();
     <?php foreach ($cats as $c): ?>
         <div class="card">
             <div class="row">
-                <b style="font-size:16px;color:inherit"><?= e($c['category_name']) ?></b>
-                <span><?= rm($c['spent']) ?> / <?= rm($c['lim']) ?></span>
+                <div>
+                    <b class="cat-name"><?= catIcon($c['category_name']) ?> <?= e($c['category_name']) ?>:</b>
+                    <?= e($c['description']) ?>
+                </div>
+                <span style="white-space:nowrap"><?= rm($c['spent']) ?> / <?= rm($c['lim']) ?></span>
             </div>
             <?= bar($c['spent'], $c['lim']) ?>
         </div>
     <?php endforeach; ?>
 </div>
 
-<div class="panel" style="margin-top:20px">
+<div class="panel" style="margin-top:22px">
     <div class="row">
         <h2 style="margin:0">Recent expenses</h2>
         <a href="expenses.php">View all →</a>
@@ -65,7 +73,7 @@ $recent = $r->fetchAll();
     <table>
         <?php foreach ($recent as $x): ?>
             <tr>
-                <td><?= e($x['description'] ?: '—') ?> · <?= e($x['category_name']) ?></td>
+                <td><?= e($x['description'] ?: '—') ?> · <?= catIcon($x['category_name']) ?> <?= e($x['category_name']) ?></td>
                 <td align="right"><b><?= rm($x['amount']) ?></b></td>
             </tr>
         <?php endforeach; ?>

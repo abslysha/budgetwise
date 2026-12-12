@@ -35,6 +35,22 @@ function rm($n)
     return 'RM ' . number_format((float)$n, 2);
 }
 
+// Emoji for each category (new categories added by an admin get 🏷️)
+function catIcon($name)
+{
+    $icons = [
+        'food'      => '🍜',
+        'transport' => '🚌',
+        'housing'   => '🏠',
+        'academic'  => '📚',
+        'health'    => '💊',
+        'leisure'   => '🎮',
+        'shopping'  => '🛍️',
+        'others'    => '✨',
+    ];
+    return $icons[strtolower(trim($name))] ?? '🏷️';
+}
+
 function csrf()
 {
     if (empty($_SESSION['csrf'])) {
