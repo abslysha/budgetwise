@@ -92,6 +92,7 @@ function categoryStats($pdo, $uid, $y, $m)
     $s = $pdo->prepare("
         SELECT c.categoryID,
                c.category_name,
+               c.description,
                COALESCE(b.budget_limit, 0) AS lim,
                COALESCE((
                    SELECT SUM(e.amount)

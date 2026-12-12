@@ -38,7 +38,7 @@ body {
     top: 20px;
     height: calc(100vh - 40px);
 }
-.side h2 { margin: 0; color: var(--g); font-size: 26px; font-weight: 800; }
+.side h2 { margin: 0; color: var(--g); font-size: 26px; font-weight: 800; text-align: left; }
 .side small { color: var(--mut); }
 nav {
     margin-top: 26px;
@@ -215,15 +215,6 @@ a { color: var(--g); font-weight: 700; }
     border-radius: 14px 14px 0 0;
 }
 
-/* ---------- Mobile ---------- */
-@media (max-width: 800px) {
-    body { flex-direction: column; }
-    .side { width: auto; margin: 10px; height: auto; position: static; }
-    .grid2 { grid-template-columns: 1fr; }
-    table { font-size: 14px; }
-    h1 { font-size: 28px; }
-}
-
 /* ---------- Category names ---------- */
 .card b.cat-name {
     display: inline;
@@ -249,7 +240,13 @@ a { color: var(--g); font-weight: 700; }
 .banner p  { margin: 0; font-size: 18px; opacity: .92; }
 .banner-emoji { font-size: 76px; line-height: 1; }
 
+/* ---------- Mobile ---------- */
 @media (max-width: 800px) {
+    body { flex-direction: column; }
+    .side { width: auto; margin: 10px; height: auto; position: static; }
+    .grid2 { grid-template-columns: 1fr; }
+    table { font-size: 14px; }
+    h1 { font-size: 28px; }
     .banner { padding: 24px; }
     .banner-emoji { display: none; }
 }
