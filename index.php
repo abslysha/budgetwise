@@ -1,3 +1,11 @@
 <?php
 session_start();
-header('Location: ' . (empty($_SESSION['uid']) ? 'login.php' : 'dashboard.php'));
+
+if (empty($_SESSION['uid'])) {
+    $to = 'login.php';
+} elseif ($_SESSION['role'] === 'admin') {
+    $to = 'admin.php';
+} else {
+    $to = 'dashboard.php';
+}
+header('Location: ' . $to);

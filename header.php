@@ -2,16 +2,26 @@
 require_once 'config.php';
 requireLogin();
 
-$page = basename($_SERVER['PHP_SELF']);
-$nav  = [
-    'dashboard.php'    => '▦ Dashboard',
-    'expense_form.php' => '＋ Add Expense',
-    'budget.php'       => '◉ Monthly Budget',
-    'expenses.php'     => '▤ Expenses',
-    'summary.php'      => '◔ Monthly Summary',
-];
-if ($_SESSION['role'] === 'admin') {
-    $nav['admin.php'] = '⚙ Admin';
+$page    = basename($_SERVER['PHP_SELF']);
+$isAdmin = $_SESSION['role'] === 'admin';
+
+if ($isAdmin) {
+    // Admins only get the admin page and their profile
+    if (!in_array($page, ['admin.php', 'profile.php'])) {
+        header('Location: admin.php');
+        exit;
+    }
+    $nav = [
+        'admin.php' => '⚙ Admin',
+    ];
+} else {
+    $nav = [
+        'dashboard.php'    => '▦ Dashboard',
+        'expense_form.php' => '＋ Add Expense',
+        'budget.php'       => '◉ Monthly Budget',
+        'expenses.php'     => '▤ Expenses',
+        'summary.php'      => '◔ Monthly Summary',
+    ];
 }
 ?>
 <!doctype html>

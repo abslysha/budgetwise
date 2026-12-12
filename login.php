@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $_SESSION['uid']  = $u['userID'];
         $_SESSION['name'] = $u['name'];
         $_SESSION['role'] = $u['role'];
-        header('Location: dashboard.php');
+        header('Location: ' . ($u['role'] === 'admin' ? 'admin.php' : 'dashboard.php'));
         exit;
     }
 }
