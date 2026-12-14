@@ -2,17 +2,20 @@
 require_once 'config.php';
 requireLogin();
 
-$page    = basename($_SERVER['PHP_SELF']);
-$isAdmin = $_SESSION['role'] === 'admin';
+$page       = basename($_SERVER['PHP_SELF']);
+$isAdmin    = $_SESSION['role'] === 'admin';
+$adminPages = ['admin.php', 'admin_users.php', 'admin_categories.php'];
 
 if ($isAdmin) {
-    // Admins only get the admin page and their profile
-    if (!in_array($page, ['admin.php', 'profile.php'])) {
+    // Admins only get the admin pages and their profile
+    if (!in_array($page, array_merge($adminPages, ['profile.php']))) {
         header('Location: admin.php');
         exit;
     }
     $nav = [
-        'admin.php' => '⚙ Admin',
+        'admin.php'            => '◔ System Analytics',
+        'admin_users.php'      => '☰ User Management',
+        'admin_categories.php' => '▤ Category Management',
     ];
 } else {
     $nav = [

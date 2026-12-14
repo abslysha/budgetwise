@@ -1,97 +1,83 @@
 <?php
 include 'header.php';
-requireLogin(true);   
+requireLogin(true);   // admins only
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    checkCsrf();
-    $a = $_POST['action'] ?? '';
+[$y, $mo, $m] = getMonth();
 
-    // Activate / deactivate a user 
-    if ($a === 'toggle' && $_POST['id'] !== $_SESSION['uid']) {
-        $pdo->prepare("UPDATE users SET status = IF(status = 'active', 'inactive', 'active') WHERE userID = ?")
-            ->execute([$_POST['id']]);
-    }
+$users = $pdo->query("SELECT role, status FROM users")->fetchAll();
+$cats  = $pdo->query("SELECT categoryID FROM categories")->fetchAll();
 
-    // Add category
-    if ($a === 'addcat' && trim($_POST['name']) !== '') {
-        $pdo->prepare("INSERT INTO categories (categoryID, category_name, description) VALUES (?, ?, ?)")
-            ->execute([newId('C'), trim($_POST['name']), trim($_POST['desc'] ?? '')]);
-    }
+// Counts (students only, admins are not counted as users)
+$students = array_filter($users, fn($u) => $u['role'] === 'user');
+$act      = count(array_filter($students, fn($u) => $u['status'] === 'active'));
 
-    // Rename category
-    if ($a === 'editcat' && trim($_POST['name']) !== '') {
-        $pdo->prepare("UPDATE categories SET category_name = ? WHERE categoryID = ?")
-            ->execute([trim($_POST['name']), $_POST['id']]);
-    }
+/* ---- Anonymous statistics: totals only, no names ---- */
 
-    header('Location: admin.php');
-    exit;
+// Per student: budget and spent this month (only used to count)
+$s = $pdo->prepare("
+    SELECT
+        COALESCE((SELECT SUM(b.budget_limit) FROM budgets b
+                  WHERE b.userID = u.userID AND b.budget_year = ? AND b.budget_month = ?), 0) AS bud,
+        COALESCE((SELECT SUM(e.amount) FROM expenses e
+                  WHERE e.userID = u.userID AND YEAR(e.expense_date) = ? AND MONTH(e.expense_date) = ?), 0) AS spent
+    FROM users u
+    WHERE u.role = 'user'
+");
+$s->execute([$y, $mo, $y, $mo]);
+
+$overCount = 0;
+$budgetSet = 0;
+foreach ($s->fetchAll() as $r) {
+    if ($r['bud'] > 0) $budgetSet++;
+    if ($r['bud'] > 0 && $r['spent'] > $r['bud']) $overCount++;
 }
 
-$users = $pdo->query("SELECT userID, name, email, role, status FROM users ORDER BY name")->fetchAll();
-$cats  = $pdo->query("SELECT * FROM categories ORDER BY category_name")->fetchAll();
-$act   = count(array_filter($users, fn($u) => $u['status'] === 'active'));
+// Total spending per category, all students together
+$s = $pdo->prepare("
+    SELECT c.categoryID, c.category_name, COALESCE(SUM(e.amount), 0) AS total
+    FROM categories c
+    LEFT JOIN expenses e
+           ON e.categoryID = c.categoryID
+          AND YEAR(e.expense_date) = ?
+          AND MONTH(e.expense_date) = ?
+    GROUP BY c.categoryID, c.category_name
+    ORDER BY total DESC, c.category_name
+");
+$s->execute([$y, $mo]);
+$catTotals = $s->fetchAll();
+$maxCat    = max(array_column($catTotals, 'total') ?: [0]) ?: 1;
+$allSpent  = array_sum(array_column($catTotals, 'total'));
+
+// Expense records this month
+$s = $pdo->prepare("SELECT COUNT(*) FROM expenses WHERE YEAR(expense_date) = ? AND MONTH(expense_date) = ?");
+$s->execute([$y, $mo]);
+$recordCount = (int)$s->fetchColumn();
 ?>
-<h1>Admin overview</h1>
-<p class="sub">Manage registered users and expense categories.</p>
+<h1>System analytics</h1>
+<p class="sub">Overall usage and spending trends. No names or individual records are shown.</p>
+<?= monthPicker($m) ?>
 
 <div class="cards">
-    <div class="card"><small>REGISTERED USERS</small><b><?= count($users) ?></b></div>
-    <div class="card"><small>ACTIVE USERS</small><b><?= $act ?></b></div>
-    <div class="card"><small>EXPENSE CATEGORIES</small><b><?= count($cats) ?></b></div>
+    <div class="card"><small>Registered students</small><b><?= count($students) ?></b></div>
+    <div class="card"><small>Active students</small><b><?= $act ?></b></div>
+    <div class="card"><small>Expense categories</small><b><?= count($cats) ?></b></div>
 </div>
 
-<div class="grid2">
-    <!-- User management -->
-    <div class="panel" style="overflow-x:auto">
-        <h3>User management</h3>
-        <table>
-            <tr>
-                <th>Name</th>
-                <th>Email</th>
-                <th>Status</th>
-                <th></th>
-            </tr>
-            <?php foreach ($users as $u): ?>
-                <tr>
-                    <td><?= e($u['name']) ?></td>
-                    <td><?= e($u['email']) ?></td>
-                    <td class="tag-<?= e($u['status']) ?>"><?= ucfirst($u['status']) ?></td>
-                    <td>
-                        <?php if ($u['userID'] !== $_SESSION['uid']): ?>
-                            <form method="post" class="inline">
-                                <?= csrf() ?>
-                                <input type="hidden" name="action" value="toggle">
-                                <input type="hidden" name="id" value="<?= e($u['userID']) ?>">
-                                <button class="link"><?= $u['status'] === 'active' ? 'Deactivate' : 'Activate' ?></button>
-                            </form>
-                        <?php endif; ?>
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </table>
-    </div>
+<div class="cards">
+    <div class="card"><small>Students over budget</small><b><?= $overCount ?></b></div>
+    <div class="card"><small>Students with a budget set</small><b><?= $budgetSet ?></b></div>
+    <div class="card"><small>Expenses recorded</small><b><?= $recordCount ?></b></div>
+</div>
 
-    <!-- Category management -->
-    <div class="panel">
-        <h3>Category management</h3>
-
-        <?php foreach ($cats as $c): ?>
-            <form method="post" class="row">
-                <?= csrf() ?>
-                <input type="hidden" name="action" value="editcat">
-                <input type="hidden" name="id" value="<?= e($c['categoryID']) ?>">
-                <input name="name" value="<?= e($c['category_name']) ?>">
-                <button class="link">Save</button>
-            </form>
-        <?php endforeach; ?>
-
-        <form method="post">
-            <?= csrf() ?>
-            <input type="hidden" name="action" value="addcat">
-            <input name="name" placeholder="New category name" required>
-            <button>+ Add category</button>
-        </form>
-    </div>
+<div class="panel" style="max-width:760px;margin:0 auto">
+    <h3 style="text-align:center;margin-top:0">Spending by category (all students)</h3>
+    <?php foreach ($catTotals as $c): ?>
+        <div class="row" style="margin-top:14px">
+            <span><?= e($c['category_name']) ?></span>
+            <span><b><?= rm($c['total']) ?></b></span>
+        </div>
+        <?= bar($c['total'], $maxCat) ?>
+    <?php endforeach; ?>
+    <p style="text-align:center;margin-bottom:0"><b>Total spent by all students: <?= rm($allSpent) ?></b></p>
 </div>
 <?php include 'footer.php'; ?>

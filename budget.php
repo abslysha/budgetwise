@@ -12,6 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $v = filter_var($v, FILTER_VALIDATE_FLOAT);
         if ($v === false || $v < 0) continue;
 
+        // Does a budget row already exist for this user / category / month / year?
         $s = $pdo->prepare("
             SELECT budgetID FROM budgets
             WHERE userID = ? AND categoryID = ? AND budget_month = ? AND budget_year = ?
@@ -23,7 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->prepare("UPDATE budgets SET budget_limit = ? WHERE budgetID = ?")
                 ->execute([$v, $b]);
         } else {
-            
+            // Only insert if the category really exists
             $ex = $pdo->prepare("SELECT 1 FROM categories WHERE categoryID = ?");
             $ex->execute([$cid]);
             if ($ex->fetch()) {
@@ -59,10 +60,13 @@ $spent = monthSpent($pdo, $uid, $y, $mo);
 
     <?php foreach ($cats as $c): ?>
         <?php $p = $c['lim'] > 0 ? round($c['spent'] / $c['lim'] * 100) : 0; ?>
-        <div class="card" style="margin-bottom:12px">
+        <div class="card" style="margin-bottom:16px">
             <div class="row">
-                <b style="font-size:16px;color:inherit"><?= e($c['category_name']) ?></b>
-                <span>
+                <div>
+                    <b class="cat-name"><?= catIcon($c['category_name']) ?> <?= e($c['category_name']) ?>:</b>
+                    <?= e($c['description']) ?>
+                </div>
+                <span style="white-space:nowrap">
                     <?= rm($c['spent']) ?> spent
                     <?php
                     if ($p >= 100) {
@@ -83,6 +87,8 @@ $spent = monthSpent($pdo, $uid, $y, $mo);
         </div>
     <?php endforeach; ?>
 
-    <button>Save Budget</button>
+    <div style="text-align:center">
+        <button>Save Budget</button>
+    </div>
 </form>
 <?php include 'footer.php'; ?>
