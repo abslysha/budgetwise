@@ -1,5 +1,5 @@
 <?php
-ob_start();          // lets header('Location: ...') work even after header.php has printed HTML
+ob_start();         
 session_start();
 
 $pdo = new PDO(
@@ -35,7 +35,6 @@ function rm($n)
     return 'RM ' . number_format((float)$n, 2);
 }
 
-// Emoji for each category (new categories added by an admin get 🏷️)
 function catIcon($name)
 {
     $icons = [

@@ -67,4 +67,4 @@ $users = $s->fetchAll();
         <?php if (!$users) echo "<tr><td colspan='5'>No users found.</td></tr>"; ?>
     </table>
 </div>
-<?php include 'footer.php'; ?>
+<?php include 'footer.php'; ?>a

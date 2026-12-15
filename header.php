@@ -7,7 +7,6 @@ $isAdmin    = $_SESSION['role'] === 'admin';
 $adminPages = ['admin.php', 'admin_users.php', 'admin_categories.php'];
 
 if ($isAdmin) {
-    // Admins only get the admin pages and their profile
     if (!in_array($page, array_merge($adminPages, ['profile.php']))) {
         header('Location: admin.php');
         exit;

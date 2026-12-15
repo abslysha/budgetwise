@@ -16,10 +16,9 @@ function budgetFor($pdo, $uid, $y, $m)
     return (float)$s->fetchColumn();
 }
 
-// Plain decimal for SVG numbers (always a dot, never a comma)
 function n($v)
 {
-    return number_format($v, 1, '.', '');
+    return number_format($v, 1, '.'. '');
 }
 
 $cats   = categoryStats($pdo, $uid, $y, $mo);

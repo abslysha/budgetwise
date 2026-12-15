@@ -10,7 +10,6 @@ $budget = array_sum(array_column($cats, 'lim'));
 $spent  = monthSpent($pdo, $uid, $y, $m);
 $pct    = $budget > 0 ? round($spent / $budget * 100) : 0;
 
-// 5 most recent expenses
 $r = $pdo->prepare("
     SELECT e.*, c.category_name
     FROM expenses e

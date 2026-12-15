@@ -1,6 +1,6 @@
 <?php
 include 'header.php';
-requireLogin(true);   // admins only
+requireLogin(true);   
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     checkCsrf();
@@ -22,7 +22,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $cats = $pdo->query("SELECT * FROM categories ORDER BY category_name")->fetchAll();
 
-// same column layout for every row
 $grid = 'display:grid;grid-template-columns:1fr 2fr auto;gap:12px;align-items:center';
 ?>
 <h1>Category management</h1>
