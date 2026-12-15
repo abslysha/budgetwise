@@ -1,19 +1,17 @@
 <?php
 include 'header.php';
-requireLogin(true);   // admins only
+requireLogin(true);    
 
 [$y, $mo, $m] = getMonth();
 
 $users = $pdo->query("SELECT role, status FROM users")->fetchAll();
 $cats  = $pdo->query("SELECT categoryID FROM categories")->fetchAll();
 
-// Counts (students only, admins are not counted as users)
+// Counts users by role and status
 $students = array_filter($users, fn($u) => $u['role'] === 'user');
 $act      = count(array_filter($students, fn($u) => $u['status'] === 'active'));
 
-/* ---- Anonymous statistics: totals only, no names ---- */
-
-// Total spending per category, all students together
+// Total spending per category
 $s = $pdo->prepare("
     SELECT c.categoryID, c.category_name, COALESCE(SUM(e.amount), 0) AS total
     FROM categories c
